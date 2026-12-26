@@ -49,4 +49,3 @@ GH_TOKEN=$(gh auth token -u MatrixWeber) git push origin main
 
 - Die Übersetzungen hat noch kein Muttersprachler gegengelesen.
 - Ungeprüft: echte Handys und Tablets, Firefox, Safari.
-- Auf der Startseite https://alexander-weber.com fehlt noch die Kachel (eigenes Repo `MatrixWeber.github.io`).
