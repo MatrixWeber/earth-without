@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="A simplified learning model: what would happen if Earth suddenly lost something it depends on?">
+    <title>Earth without …</title>
+    <link rel="icon" href="data:,">
+</head>
+<body data-lage="wahl">
+    <canvas id="szene" data-t-label="szene"></canvas>
+
+    <header>
+        <h1 tabindex="-1"><span></span> <strong id="wort">…</strong></h1>
+        <button id="hinweis-knopf" type="button" data-t="lernmodell"></button>
+        <select class="sprachwahl" data-t-label="sprachwahl" autocomplete="off"></select>
+    </header>
+
+    <nav id="wahl" data-t-label="wahl"></nav>
+
+    <aside id="rechts">
+        <button id="fenster" type="button"><span></span></button>
+        <ul id="anzeigen" data-t-label="anzeigen"></ul>
+        <p id="gezeigt" role="status"></p>
+    </aside>
+
+    <main id="unten">
+        <section id="karte" aria-live="polite"></section>
+        <div id="leiste">
+            <button id="spiel" type="button"></button>
+            <ol id="stationen" data-t-label="stationen"></ol>
+            <div id="knoepfe">
+                <button id="blick" type="button"></button>
+                <button id="heute" type="button" data-t="heute"></button>
+                <button id="mehr" type="button" aria-expanded="false" aria-controls="karte"></button>
+                <button id="vorlesen" type="button" aria-pressed="false" data-t="vorlesen" hidden></button>
+                <button id="zurueck" type="button" data-t="zurueck"></button>
+            </div>
+        </div>
+    </main>
+
+    <p id="laden" role="status" data-t="laden"></p>
+
+    <dialog id="hinweis" aria-labelledby="hinweis-titel">
+        <h2 id="hinweis-titel" data-t="hinweisTitel"></h2>
+        <p data-t="hinweisText"></p>
+        <ul data-t="hinweisPunkte"></ul>
+        <p class="klein" data-t="bilder"></p>
+        <form method="dialog"><button autofocus data-t="verstanden"></button></form>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
