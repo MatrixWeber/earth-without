@@ -39,12 +39,13 @@ function richtung(stundenwinkel, deklination, blick)
 }
 
 const HIMMEL = `
-    uniform vec3 uZenit, uHorizont, uSonnenRi, uSonnenFarbe, uMondRi; uniform float uMondDa, uZeit, uWolkenDa, uTag;
+    uniform vec3 uZenit, uHorizont, uSonnenRi, uSonnenFarbe, uMondRi; uniform float uMondDa, uZeit, uWolkenDa, uTag, uLuft;
     vec3 himmel(vec3 d) {
         float h = max(d.y, 0.0);
         vec3 c = mix(uHorizont, uZenit, 1.0 - exp(-h * 4.2));
         float s = max(dot(d, uSonnenRi), 0.0), m = max(dot(d, uMondRi), 0.0);
-        c += uSonnenFarbe * (pow(s, 6.0) * 0.03 + pow(s, 48.0) * 0.12 + pow(s, 700.0) * 0.6);
+        // Ohne Luft streut nichts: Die Sonne steht als harte Scheibe im Schwarz.
+        c += uSonnenFarbe * ((pow(s, 6.0) * 0.03 + pow(s, 48.0) * 0.12) * uLuft + pow(s, 700.0) * (0.1 + 0.5 * uLuft));
         return c + vec3(0.5, 0.62, 0.9) * uMondDa * (pow(m, 14.0) * 0.012 + pow(m, 160.0) * 0.045);
     }
     vec4 wolken(vec3 d) {
@@ -65,7 +66,7 @@ export function baueKueste(lader)
     const wert = (value) => ({ value });
     const u = {
         uZenit: wert(new THREE.Color()), uHorizont: wert(new THREE.Color()), uSonnenRi: wert(new THREE.Vector3()), uSonnenFarbe: wert(new THREE.Color()),
-        uMondRi: wert(new THREE.Vector3()), uMondDa: wert(1), uZeit: wert(0), uWolkenDa: wert(1), uTag: wert(1),
+        uMondRi: wert(new THREE.Vector3()), uMondDa: wert(1), uZeit: wert(0), uWolkenDa: wert(1), uTag: wert(1), uLuft: wert(1), uLeuchten: wert(0), uSieden: wert(0),
         uPegel: wert(0), uSchnee: wert(0), uMeereis: wert(0), uWelk: wert(0), uWind: wert(1), uLampe: wert(0), uGrund: wert(new THREE.Color()), uEisLicht: wert(new THREE.Color()), uMondBild: wert(ladeBild(bildMond, true, lader)),
     };
     scene.fog = new THREE.FogExp2(0xffffff, 0.0024);
@@ -73,7 +74,7 @@ export function baueKueste(lader)
     const kuppel = new THREE.Mesh(new THREE.SphereGeometry(3000, 48, 32), new THREE.ShaderMaterial({
         uniforms: u, side: THREE.BackSide, depthWrite: false,
         vertexShader: 'varying vec3 vRi; void main() { vRi = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `uniform sampler2D uMondBild; varying vec3 vRi; ${RAUSCHEN} ${HIMMEL}
+        fragmentShader: `uniform sampler2D uMondBild; uniform float uLeuchten; varying vec3 vRi; ${RAUSCHEN} ${HIMMEL}
             void main() {
                 vec3 d = normalize(vRi), c = himmel(d);
                 c += uSonnenFarbe * 7.0 * smoothstep(0.99965, 0.99985, dot(d, uSonnenRi));
@@ -83,6 +84,11 @@ export function baueKueste(lader)
                 if (r < 1.0 && dot(d, uMondRi) > 0.0) {
                     float t = sqrt(1.0 - r);
                     c += texture2D(uMondBild, vec2(0.5 + atan(m.x, t) / 6.28318, 0.5 + asin(m.y) / 3.14159)).rgb * vec3(1.0, 0.95, 0.85) * uMondDa * 1.5 * smoothstep(1.0, 0.94, r);
+                }
+                if (uLeuchten > 0.004) {
+                    vec2 q = d.xz / (max(d.y, 0.0) + 0.3);
+                    float n = wolkig(q * 1.3 + vec2(uZeit * 0.03, 0.0)), falten = 0.6 + 0.4 * sin(q.x * 9.0 + n * 14.0 + uZeit * 0.5);
+                    c += mix(vec3(0.05, 0.6, 0.25), vec3(0.5, 0.08, 0.4), smoothstep(0.1, 0.55, d.y + n * 0.3)) * smoothstep(0.38, 0.75, n) * falten * smoothstep(0.0, 0.12, d.y) * uLeuchten * (1.0 - uTag) * 0.16;
                 }
                 vec4 w = wolken(d);
                 gl_FragColor = vec4(mix(c, w.rgb, w.a), 1.0);
@@ -163,7 +169,7 @@ export function baueKueste(lader)
     const wasser = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3000).rotateX(-Math.PI / 2).translate(0, 0, -1480), new THREE.ShaderMaterial({
         uniforms: { ...u, uHoehen: wert(hoehenbild) }, transparent: true, depthWrite: false,
         vertexShader: 'varying vec3 vWelt; void main() { vec4 p = modelMatrix * vec4(position, 1.0); vWelt = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-        fragmentShader: `uniform sampler2D uHoehen; uniform float uPegel, uMeereis, uWind; uniform vec3 uGrund, uEisLicht; varying vec3 vWelt; ${RAUSCHEN} ${HIMMEL}
+        fragmentShader: `uniform sampler2D uHoehen; uniform float uPegel, uMeereis, uWind, uSieden; uniform vec3 uGrund, uEisLicht; varying vec3 vWelt; ${RAUSCHEN} ${HIMMEL}
             float wellen(vec2 p, float t) {
                 return sin(p.y * 0.55 + p.x * 0.12 + t * 1.1) * 0.35 + sin(p.y * 1.3 - p.x * 0.5 + t * 1.7) * 0.16
                     + (rauschen(p * vec2(0.8, 1.7) + vec2(t * 0.3, t * 0.9)) - 0.5) * 0.5 + (rauschen(p * vec2(2.6, 4.6) + vec2(-t * 0.6, t * 1.5)) - 0.5) * 0.17;
@@ -188,7 +194,15 @@ export function baueKueste(lader)
                 float schaum = smoothstep(0.045, 0.0, abs(saum)) * smoothstep(0.3, 0.62, wolkig(q * 2.6 + uZeit * 0.1 * uWind));
                 schaum += smoothstep(0.31, 0.5, h) * smoothstep(0.3, 0.9, tiefe) * smoothstep(0.5, 0.75, rauschen(q * 3.1)) * 0.5 * smoothstep(160.0, 20.0, weit);
                 farbe = mix(farbe, uHorizont * 1.1 + uSonnenFarbe * 0.1, clamp(schaum, 0.0, 0.85) * ruhe);
-                float a = max(smoothstep(0.0, 0.42, tiefe) * 0.93, max(fresnel, schaum * 0.8));
+                float a = max(mix(smoothstep(0.0, 0.42, tiefe) * 0.93, 1.0, smoothstep(1.2, 3.0, tiefe)), max(fresnel, schaum * 0.8));
+                if (uSieden > 0.004) {
+                    // Blasen platzen und entstehen laufend an neuer Stelle.
+                    float takt = uZeit * 1.6 * uWind, phase = fract(takt);
+                    vec2 b1 = schollen(q * 2.3 + floor(takt) * 3.7), b2 = schollen(q * 1.1 + floor(takt + 0.5) * 5.1);
+                    float blasen = smoothstep(0.12, 0.45, b1.x) * step(0.42, b1.y) * sin(phase * 3.14159) + smoothstep(0.1, 0.4, b2.x) * step(0.5, b2.y) * sin(fract(takt + 0.5) * 3.14159);
+                    blasen = mix(blasen, 0.55 + 0.4 * wolkig(q * 0.8 + uZeit * 0.5), smoothstep(25.0, 80.0, weit));
+                    farbe = mix(farbe, vec3(0.55, 0.6, 0.62) * (uTag * 0.8 + 0.05) + uSonnenFarbe * 0.06, clamp(blasen, 0.0, 1.0) * 0.75 * uSieden);
+                }
 
                 if (uMeereis > 0.002) {
                     vec2 s = schollen(q * 0.17 + wolkig(q * 0.12) * 1.4), s2 = schollen(q * 0.62 + 9.0);
@@ -202,7 +216,7 @@ export function baueKueste(lader)
                     farbe = mix(farbe, eis, decke * spalt); a = max(a, decke * smoothstep(0.0, 0.05, tiefe));
                 }
                 float fern = 1.0 - exp(-weit * weit * 0.0000012);
-                gl_FragColor = vec4(mix(farbe, uHorizont, fern * 0.9), a);
+                gl_FragColor = vec4(mix(farbe, uHorizont, fern * 0.9 * uLuft), a);
             }`,
     }));
     wasser.renderOrder = 2;
@@ -336,6 +350,68 @@ export function baueKueste(lader)
     schnee.renderOrder = 4;
     scene.add(schnee);
 
+    // Dampf über dem siedenden Meer
+    const dampfU = { uZeit: u.uZeit, uDa: wert(0), uPixel: flockenU.uPixel, uPegel: u.uPegel };
+    const dampf = new THREE.Points(flocken, new THREE.ShaderMaterial({
+        uniforms: dampfU, transparent: true, depthWrite: false,
+        vertexShader: `uniform float uZeit, uDa, uPixel, uPegel; varying float vA; void main() {
+            vec3 p = position; float t = fract(p.y + uZeit * (0.09 + 0.07 * fract(p.x * 31.0)));
+            vec4 mv = viewMatrix * vec4(p.x * 110.0 - 55.0 + t * 1.5, uPegel + t * 4.5, -2.0 - p.z * 95.0, 1.0); vA = uDa * t * (1.0 - t) * step(fract(p.x * 91.7), 0.3);
+            gl_Position = projectionMatrix * mv; gl_PointSize = min(uPixel * (1500.0 + 2600.0 * t) / -mv.z, 260.0 * uPixel); }`,
+        fragmentShader: 'varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(0.62, 0.66, 0.7), vA * 0.34 * pow(max(1.0 - d, 0.0), 1.5)); }',
+    }));
+    dampf.frustumCulled = false;
+    dampf.renderOrder = 4;
+
+    // Einschläge kleiner Steinchen: kurzer Blitz im Watt, jedes Mal woanders
+    const blitzU = { uZeit: u.uZeit, uDa: wert(0), uPixel: flockenU.uPixel };
+    const nummern = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 16 * 3 }, () => r()), 3));
+    const blitze = new THREE.Points(nummern, new THREE.ShaderMaterial({
+        uniforms: blitzU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `uniform float uZeit, uDa, uPixel; varying float vA; ${RAUSCHEN} void main() {
+            float lauf = uZeit * 0.3 + position.x, t = fract(lauf); vec2 wo = vec2(streu(vec2(floor(lauf), position.y * 91.0)), streu(vec2(position.z * 77.0, floor(lauf))));
+            vec4 mv = viewMatrix * vec4(wo.x * 70.0 - 35.0, 0.7, -6.0 - wo.y * 60.0, 1.0); vA = uDa * exp(-t * 11.0);
+            gl_Position = projectionMatrix * mv; gl_PointSize = uPixel * (700.0 + 5200.0 * t) / -mv.z; }`,
+        fragmentShader: 'varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(3.0, 2.1, 1.1) * vA * pow(max(1.0 - d, 0.0), 2.0), 1.0); }',
+    }));
+    blitze.frustumCulled = false;
+    blitze.renderOrder = 4;
+    scene.add(dampf, blitze);
+
+    // Sichtbar gemachte Strahlung: UV von der Sonne her, Wärme vom Boden nach oben
+    const strahlung = (anzahl, farbton, laenge, tempo) => {
+        const orte = [], enden = [];
+        for (let i = 0; i < anzahl; i++)
+        {
+            const o = [r(), r(), r()];
+            orte.push(...o, ...o);
+            enden.push(0, 1);
+        }
+        const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(orte, 3)).setAttribute('ende', new THREE.Float32BufferAttribute(enden, 1));
+        const uniforms = { uZeit: u.uZeit, uDa: wert(0), uZurueck: wert(0), uRi: wert(new THREE.Vector3(0, 1, 0)) };
+        const l = new THREE.LineSegments(g, new THREE.ShaderMaterial({
+            uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            vertexShader: `attribute float ende; uniform float uZeit, uDa, uZurueck; uniform vec3 uRi; varying float vA; void main() {
+                float t = fract(position.y + uZeit * ${tempo}), los = fract(position.x * 57.3);
+                if (los < uZurueck * 0.45) t = 1.0 - t;
+                vec3 ort = vec3(position.x * 46.0 - 23.0, 0.8, 8.0 - position.z * 34.0) + uRi * (t * 13.0 + ende * ${laenge});
+                vA = uDa * sin(t * 3.14159) * mix(0.15, 1.0, ende); gl_Position = projectionMatrix * viewMatrix * vec4(ort, 1.0); }`,
+            fragmentShader: `varying float vA; void main() { gl_FragColor = vec4(${farbton} * vA, 1.0); }`,
+        }));
+        l.frustumCulled = false;
+        l.renderOrder = 4;
+        scene.add(l);
+        return (da, richtungZu, zurueck = 0) => {
+            uniforms.uDa.value = da;
+            uniforms.uZurueck.value = zurueck;
+            uniforms.uRi.value.copy(richtungZu);
+            l.visible = da > 0.004;
+        };
+    };
+    const uvStrahlen = strahlung(420, 'vec3(0.75, 0.3, 1.9)', '1.3', '-0.35');
+    const waermeStrahlen = strahlung(380, 'vec3(1.9, 0.45, 0.08)', '0.8', '0.12');
+    const HOCH = new THREE.Vector3(0, 1, 0);
+
     const himmelslicht = new THREE.HemisphereLight();
     const sonnenlicht = new THREE.DirectionalLight();
     sonnenlicht.castShadow = true;
@@ -357,26 +433,32 @@ export function baueKueste(lader)
         zeige(z, dt, zeit, ruhig)
         {
             const wohin = lerp(BLICK_NACHT, BLICK_TAG, smoothstep(z.stunde, 5, 8) * (1 - smoothstep(z.stunde, 21, 24)));
-            const S = richtung((z.stunde - 12) * 15, 20, wohin), M = richtung(z.stunde * 15, -19, wohin);
+            const S = richtung((z.stunde - 12) * 15, 20 * z.neigung, wohin), M = richtung(z.stunde * 15, -19, wohin);
             const tag = smoothstep(S.y, -0.1, 0.3) * z.sonne;
             const abend = Math.exp(-(((S.y - 0.05) / 0.16) ** 2)) * z.sonne * smoothstep(S.y, -0.15, -0.01);
             const nacht = 1 - tag, mond = z.mond * z.sonne * smoothstep(M.y, -0.03, 0.08) * nacht;
-            const luft = 0.12 + 0.88 * z.luft;
+            const luft = 0.01 + 0.99 * z.luft;
+            u.uLuft.value = z.luft;
+            u.uLeuchten.value = z.leuchten;
+            u.uSieden.value = z.sieden;
             u.uZeit.value = zeit;
             u.uTag.value = tag;
             u.uSonnenRi.value.copy(S);
             u.uMondRi.value.copy(M);
             u.uMondDa.value = mond;
-            u.uSonnenFarbe.value.setRGB(1, 0.5 + 0.45 * tag, 0.2 + 0.65 * tag * tag).multiplyScalar(2.6 * z.sonne * smoothstep(S.y, -0.06, 0.12));
+            u.uSonnenFarbe.value.setRGB(1, lerp(0.96, 0.5 + 0.45 * tag, z.luft), lerp(0.9, 0.2 + 0.65 * tag * tag, z.luft)).multiplyScalar(2.6 * z.sonne * smoothstep(S.y, -0.06, 0.12));
             const misch = (ziel, n, t, a) => ziel.copy(n).multiplyScalar(1 + mond * 1.6).add(t.clone().multiplyScalar(tag * tag * (1 - abend * 0.35))).add(a.clone().multiplyScalar(abend * 0.6));
             misch(u.uZenit.value, N_ZENIT, T_ZENIT, A_ZENIT).add(EIS.clone().multiplyScalar(z.aufhellung * 0.1)).multiplyScalar(luft);
             misch(u.uHorizont.value, N_HORIZONT, T_HORIZONT, A_HORIZONT).add(EIS.clone().multiplyScalar(z.aufhellung * 0.34)).multiplyScalar(luft);
             u.uGrund.value.setRGB(0.03, 0.062, 0.06).multiplyScalar(0.04 + tag + abend * 0.4 + z.aufhellung * 0.08 + mond * 0.08);
-            u.uWolkenDa.value = (0.35 + 0.65 * tag) * z.luft * (1 - 0.6 * (1 - z.mond) * nacht) * (z.sonne * 0.7 + 0.3);
+            u.uWolkenDa.value = (0.35 + 0.65 * tag) * smoothstep(z.luft, 0.1, 0.7) * (1 - 0.6 * (1 - z.mond) * nacht) * (z.sonne * 0.7 + 0.3);
             scene.fog.color.copy(u.uHorizont.value);
+            scene.fog.density = 0.0024 * z.luft;
 
             // Ein Gezeitenzyklus dauert im Zeitraffer 18 Sekunden, bei reduzierter Bewegung 60.
-            u.uPegel.value = -0.05 + Math.sin(zeit * 2 * Math.PI / (ruhig ? 60 : 18) + 0.6) * 1.02 * z.tide;
+            u.uPegel.value = -0.05 + Math.sin(zeit * 2 * Math.PI / (ruhig ? 60 : 18) + 0.6) * 1.02 * z.tide + z.flut;
+            // Steigt das Meer, schweben wir mit nach oben.
+            camera.position.y = Math.max(AUGE.y, u.uPegel.value + 2.6);
             wasser.position.y = u.uPegel.value;
             u.uSchnee.value = z.schnee;
             u.uMeereis.value = z.meereis;
@@ -385,7 +467,7 @@ export function baueKueste(lader)
 
             // Ohne Sonne modelliert ein schwaches Licht von links die Formen, sonst sähe man nur Schwarz.
             const ohne = z.aufhellung * (1 - z.sonne);
-            u.uEisLicht.value.setRGB(0.055, 0.08, 0.115).multiplyScalar(ohne);
+            u.uEisLicht.value.setRGB(0.055, 0.08, 0.115).multiplyScalar(ohne + mond * 0.75);
             himmelslicht.color.copy(u.uZenit.value).lerp(u.uHorizont.value, 0.45).add(EIS.clone().multiplyScalar(ohne * 0.22));
             himmelslicht.groundColor.copy(u.uHorizont.value).multiplyScalar(0.35);
             himmelslicht.intensity = 3.1;
@@ -393,15 +475,17 @@ export function baueKueste(lader)
             sonnenlicht.position.copy(vonMond ? M : S).setY(Math.max(vonMond ? M.y : S.y, 0.06)).multiplyScalar(110).add(sonnenlicht.target.position);
             if (ohne > 0) sonnenlicht.position.set(-80, 42, 25);
             if (vonMond || ohne > 0) sonnenlicht.color.setRGB(0.6, 0.76, 1); else sonnenlicht.color.copy(u.uSonnenFarbe.value);
-            sonnenlicht.intensity = ohne > 0 ? ohne * 0.34 : vonMond ? mond * 0.13 : 1.7;
+            sonnenlicht.intensity = ohne > 0 ? ohne * 0.34 : vonMond ? mond * (0.13 + 0.3 * z.schnee) : 1.7;
 
             const dunkelheit = clamp(1 - tag * 1.6 - abend * 0.5, 0, 1);
             strahlen.rotation.y = zeit * (ruhig ? 0.15 : 0.7);
-            strahlU.uKraft.value = dunkelheit * z.lichter;
+            // Im luftleeren Raum sieht man keinen Lichtstrahl von der Seite.
+            strahlU.uKraft.value = dunkelheit * z.lichter * z.luft;
             strahlen.visible = strahlU.uKraft.value > 0.01;
             lampe.material.color.setRGB(1, 0.8, 0.5).multiplyScalar(0.12 + 3.5 * dunkelheit * z.lichter);
             u.uLampe.value = dunkelheit * z.lichter * 1.2;
             sterne.uniforms.uHell.value = smoothstep(dunkelheit, 0.35, 1) * (0.55 + 0.6 * (1 - mond)) * 0.3;
+            sterne.uniforms.uHell.value = Math.max(sterne.uniforms.uHell.value, (1 - z.luft) * tag * 0.5);
             sterne.gruppe.visible = sterne.uniforms.uHell.value > 0.01;
 
             moeweU.uDa.value = z.voegel > 0.6 ? 1 : z.voegel;
@@ -416,6 +500,12 @@ export function baueKueste(lader)
             moewen.instanceMatrix.needsUpdate = true;
             flockenU.uDicht.value = z.schneefall;
             schnee.visible = z.schneefall > 0.01;
+            dampfU.uDa.value = z.sieden * tag;
+            dampf.visible = dampfU.uDa.value > 0.01;
+            blitzU.uDa.value = z.einschlaege;
+            blitze.visible = z.einschlaege > 0.01;
+            uvStrahlen(z.uv * (1 - 0.94 * z.ozon) * smoothstep(tag, 0.05, 0.4), S);
+            waermeStrahlen(z.waerme * 0.8, HOCH, z.decke);
 
             kueste.belichtung = lerp(5.2, 0.74, smoothstep(tag + abend * 0.45, 0, 0.75)) * lerp(1, 0.72, mond);
             const atem = ruhig ? 0 : Math.sin(zeit * 0.23) * 0.012;

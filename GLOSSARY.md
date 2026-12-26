@@ -29,7 +29,7 @@ Die Rückkehr zur heutigen Erde, bei der die fehlende **Lebensbedingung** sofort
 _Avoid_: Reparieren, Retten, Zurücksetzen
 
 **Rätselfrage**:
-Die überspringbare Frage mit drei Antworten vor einem **Ablauf**.
+Die überspringbare Frage mit drei Antworten vor einem **Ablauf**. Man darf raten, bis es stimmt.
 _Avoid_: Quiz, Test, Forscher-Auftrag
 
 **Zum Glück**:
@@ -59,7 +59,7 @@ Der Vergleich mit der heutigen Erde, der den laufenden **Ablauf** nur kurz über
 _Avoid_: Vorher-nachher, Zurücksetzen
 
 **Anzeige**:
-Einer der vier ständig sichtbaren Werte: Temperatur, Tageslänge, Ebbe und Flut, UV-Strahlung.
+Einer der vier ständig sichtbaren Werte: Temperatur, Tageslänge, Ebbe und Flut, UV-Strahlung. Beim Magnetfeld ersetzt der Kompass Ebbe und Flut.
 _Avoid_: Regler, Messwert
 
 **Mehr zeigen**:

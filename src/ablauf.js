@@ -2,7 +2,7 @@ import { HEUTE } from './themen.js';
 
 export const UEBERGANG = 4;
 // Verschwindet schlagartig statt über den ganzen Übergang
-const SCHLAGARTIG = ['sonne', 'mond', 'voegel'];
+const SCHLAGARTIG = ['sonne', 'mond', 'voegel', 'ozon', 'decke', 'feld', 'luft', 'polarlicht'];
 
 function mische(von, nach, anteil)
 {
@@ -24,7 +24,8 @@ export class Ablauf
     constructor(thema)
     {
         this.thema = thema;
-        this.von = { ...HEUTE, stunde: thema.stunde };
+        this.basis = { ...HEUTE, ...thema.start };
+        this.von = this.basis;
         this.laeuft = true;
         this.fertig = false;
         this.index = 0;
@@ -34,9 +35,11 @@ export class Ablauf
 
     get station() { return this.thema.stationen[this.index]; }
 
-    get heute() { return { ...HEUTE, stunde: this.zustand.stunde, naehe: this.zustand.naehe }; }
+    get heute() { return { ...this.basis, stunde: this.zustand.stunde, naehe: this.zustand.naehe }; }
 
-    get zustand() { return mische(this.von, { ...HEUTE, stunde: this.thema.stunde, ...this.station.zustand }, this.anteil); }
+    get ziel() { return { ...this.basis, ...this.station.zustand }; }
+
+    get zustand() { return mische(this.von, this.ziel, this.anteil); }
 
     geheZu(index)
     {

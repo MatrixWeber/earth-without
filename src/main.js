@@ -7,7 +7,7 @@ import './style.css';
 import { Ablauf } from './ablauf.js';
 import { baueBuehne } from './buehne.js';
 import { T, uebersetzeSeite } from './sprache.js';
-import { ANZEIGEN, QUELLEN, THEMEN } from './themen.js';
+import { ANZEIGEN, QUELLEN, THEMEN, UNSICHTBAR } from './themen.js';
 import { baueVorlesen } from './vorlesen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,14 +16,15 @@ const ZEICHEN = {
     temperatur: '<path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>',
     tag: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
     tide: '<path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>',
+    kompass: '<circle cx="12" cy="12" r="9"/><path class="nadel" d="M12 5l2.6 7h-5.2zM12 19l-2.6-7h5.2z" fill="currentColor"/>',
     uv: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
 };
 
 uebersetzeSeite();
 
-const heutigeErde = (stunde) => new Ablauf({ stunde, stationen: [{ dauer: Infinity, zustand: {} }] });
+const heutigeErde = (start) => new Ablauf({ start, stationen: [{ dauer: Infinity, zustand: {} }] });
 // texte: Texte des gewählten Themas. gesund: heutige Erde, die nach dem letzten Bild wieder erscheint
-let lage = 'wahl', thema = null, texte = null, gesund = null, ablauf = heutigeErde(19.1), gezeigteStation = null, mehr = false, hieltFuerMehr = false, liest = false, zeigtHeute = false;
+let lage = 'wahl', thema = null, texte = null, gesund = null, ablauf = heutigeErde(), gezeigteStation = null, mehr = false, hieltFuerMehr = false, liest = false, zeigtHeute = false;
 
 const buehne = baueBuehne($('szene'), $('fenster'), () => { $('laden').hidden = true; });
 const vorleser = baueVorlesen((moeglich) => {
@@ -42,6 +43,8 @@ function liesStation()
 function richteAus()
 {
     const schmal = window.innerWidth < 760;
+    // Lange Titel brechen um, dann rücken die Anzeigen auf dem Handy nach unten.
+    $('rechts').style.top = schmal ? `${document.querySelector('header').getBoundingClientRect().bottom + 10}px` : '';
     const unten = $('unten').getBoundingClientRect().height;
     const frei = ($('rechts').getBoundingClientRect().bottom + window.innerHeight - unten) / 2 - window.innerHeight / 2;
     // Auf schmalen Bildschirmen rückt der Leuchtturm hinter den Anzeigen hervor.
@@ -55,6 +58,7 @@ function setzeLage(neu)
     lage = neu;
     document.body.dataset.lage = neu;
     $('wort').textContent = texte?.wort ?? '…';
+    $('wort').classList.toggle('lang', texte?.wort.length > 13);
     document.title = `${T.titel} ${texte?.wort ?? '…'}`;
     zeigeAnzeigen();
     richteAus();
@@ -63,17 +67,18 @@ function setzeLage(neu)
 function zeigeAnzeigen()
 {
     const jetzt = lage === 'ablauf' && !zeigtHeute ? ablauf.station.anzeigen : {};
-    $('anzeigen').innerHTML = ANZEIGEN.map((id) => {
+    $('anzeigen').innerHTML = (thema?.anzeigen ?? ANZEIGEN).map((id) => {
         const [schluessel, stufe] = jetzt[id] ?? [id, 0];
         const [wort, genau] = T.werte[schluessel];
-        return `<li data-stufe="${stufe}"><svg viewBox="0 0 24 24" aria-hidden="true">${ZEICHEN[id]}</svg>
+        return `<li class="${id}" data-stufe="${stufe}"><svg viewBox="0 0 24 24" aria-hidden="true">${ZEICHEN[id]}</svg>
             <span class="name">${T.anzeigen[id]}</span><b>${wort}</b><i aria-hidden="true">${PFEILE[stufe]}</i>${mehr ? `<small>${genau}</small>` : ''}</li>`;
     }).join('');
-    const z = ablauf.zustand;
-    $('gezeigt').textContent = zeigtHeute ? T.status.heute
-        : lage !== 'ablauf' ? ''
-            : ablauf.station.zustand.aufhellung > 0.3 ? T.status.aufgehellt
-                : z.taumeln > 0 ? T.status.achse : '';
+    const ziel = zeigtHeute ? ablauf.heute : ablauf.ziel;
+    $('gezeigt').textContent = [
+        zeigtHeute && T.status.heute,
+        ziel.aufhellung > 0.3 && T.status.aufgehellt,
+        !['wahl', 'glueck'].includes(lage) && UNSICHTBAR.some((k) => ziel[k] > 0) && T.status.sichtbar,
+    ].filter(Boolean).join(' · ');
 }
 
 function quelle(id)
@@ -86,7 +91,7 @@ function quelle(id)
 
 function verlauf()
 {
-    const ids = ANZEIGEN.filter((id) => thema.stationen.some((s) => s.anzeigen[id]));
+    const ids = (thema.anzeigen ?? ANZEIGEN).filter((id) => thema.stationen.some((s) => s.anzeigen[id]));
     return `<table><caption>${T.verlauf}</caption><thead><tr><th scope="col">${T.zeit}</th>${ids.map((id) => `<th scope="col">${T.anzeigen[id]}</th>`).join('')}</tr></thead><tbody>${
         thema.stationen.map((s, i) => `<tr${i === ablauf.index ? ' aria-current="step"' : ''}><th scope="row">${texte.stationen[i].zeit}</th>${ids.map((id) => `<td>${T.werte[s.anzeigen[id]?.[0] ?? id][1]}</td>`).join('')}</tr>`).join('')
     }</tbody></table>`;
@@ -129,7 +134,7 @@ function zurAuswahl()
 {
     const von = (lage === 'glueck' ? gesund : ablauf).zustand;
     vorleser.still();
-    ablauf = heutigeErde(19.1);
+    ablauf = heutigeErde();
     ablauf.von = von;
     const vorher = thema?.id;
     thema = texte = gezeigteStation = null;
@@ -143,7 +148,7 @@ function waehle(id)
     thema = THEMEN.find((t) => t.id === id);
     texte = T.themen[id];
     const von = ablauf.zustand;
-    ablauf = heutigeErde(thema.stunde);
+    ablauf = heutigeErde(thema.start);
     ablauf.von = von;
     buehne.beginne();
     const { frage, antworten } = texte;
@@ -155,20 +160,23 @@ function waehle(id)
     lies(`${frage} ${antworten.map((a) => a[0]).join('. ')}.`);
 }
 
+// Falsch geraten: nur die eigene Wahl markieren und weiterraten lassen, die Lösung bleibt offen.
 function antworte(index)
 {
-    const text = texte.antworten[index][1];
-    for (const k of $('karte').querySelectorAll('[data-antwort]'))
+    const text = texte.antworten[index][1], richtig = index === thema.richtig;
+    $('karte').querySelector('.antworten small')?.remove();
+    for (const [i, k] of [...$('karte').querySelectorAll('[data-antwort]')].entries())
     {
-        k.disabled = true;
-        k.classList.toggle('richtig', Number(k.dataset.antwort) === thema.richtig);
-        k.classList.toggle('gewaehlt', Number(k.dataset.antwort) === index);
+        k.classList.toggle('gewaehlt', i === index);
+        if (richtig) k.disabled = i !== index;
+        if (i !== index) continue;
+        k.classList.add(richtig ? 'richtig' : 'falsch');
+        k.insertAdjacentHTML('beforeend', `<small>${text}</small>`);
     }
     const knopf = $('karte').querySelector('[data-start]');
-    knopf.className = 'gross';
-    knopf.textContent = T.knopf.zuschauen;
-    knopf.insertAdjacentHTML('beforebegin', `<p class="antwort">${index === thema.richtig ? '' : `${T.schauMal} `}${text}</p>`);
-    knopf.focus();
+    knopf.className = richtig ? 'gross' : 'leise';
+    knopf.textContent = richtig ? T.knopf.zuschauen : T.knopf.nichtRaten;
+    if (richtig) knopf.focus();
     richteAus();
     lies(text);
 }
@@ -177,7 +185,7 @@ function starte()
 {
     const von = (lage === 'glueck' ? gesund : ablauf).zustand;
     ablauf = new Ablauf(thema);
-    ablauf.von = { ...von, stunde: thema.stunde };
+    ablauf.von = { ...von, stunde: ablauf.basis.stunde };
     ablauf.laeuft = !mehr;
     hieltFuerMehr = mehr;
     $('stationen').innerHTML = texte.stationen.map((s, i) => `<li><button type="button" data-station="${i}"><span>${s.zeit}</span></button></li>`).join('');
@@ -192,7 +200,7 @@ function zeigeGlueck()
 {
     if (lage !== 'glueck')
     {
-        gesund = heutigeErde(ablauf.zustand.stunde);
+        gesund = heutigeErde({ stunde: ablauf.zustand.stunde });
         gesund.von = ablauf.zustand;
     }
     $('karte').innerHTML = `<p class="zeit">${T.zumGlueck}</p><h2>${T.glueckTitel}</h2><p>${texte.glueck}${mehr ? quelle(thema.quelle) : ''}</p>
@@ -209,11 +217,12 @@ function setzeHeute(an)
     zeigeAnzeigen();
 }
 
-$('wahl').innerHTML = THEMEN.map((t) => `<button type="button" data-thema="${t.id}"${t.stationen ? '' : ' disabled'}>${T.themen[t.id].wort}${t.stationen ? '' : ` <small>${T.knopf.kommtNoch}</small>`}</button>`).join('');
+$('wahl').innerHTML = THEMEN.map((t) => `<button type="button" data-thema="${t.id}">${T.themen[t.id].wort}</button>`).join('');
 
 document.addEventListener('click', (e) => {
     const d = e.target.closest('button')?.dataset;
-    if (!d) return;
+    // Der zweite Klick eines Doppelklicks trifft oft schon den Knopf, der gerade erst erschienen ist.
+    if (!d || (e.detail > 1 && !d.station)) return;
     if (d.thema) waehle(d.thema);
     else if (d.antwort) antworte(Number(d.antwort));
     else if (d.station) geheZu(Number(d.station));

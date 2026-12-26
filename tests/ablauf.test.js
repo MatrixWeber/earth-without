@@ -3,9 +3,7 @@ import { Ablauf, UEBERGANG } from '../src/ablauf.js';
 import { SPRACHEN } from '../src/sprache.js';
 import { ANZEIGEN, HEUTE, QUELLEN, THEMEN } from '../src/themen.js';
 
-const fertige = THEMEN.filter((t) => t.stationen);
-
-describe.each(fertige.map((t) => [t.id, t]))('Thema %s', (_, thema) => {
+describe.each(THEMEN.map((t) => [t.id, t]))('Thema %s', (_, thema) => {
     it('hat 5 bis 7 Stationen in 60 bis 90 Sekunden', () => {
         expect(thema.stationen.length).toBeGreaterThanOrEqual(5);
         expect(thema.stationen.length).toBeLessThanOrEqual(7);
@@ -25,12 +23,17 @@ describe.each(fertige.map((t) => [t.id, t]))('Thema %s', (_, thema) => {
                 if (etikett === 'geschaetzt') expect(quelle).toBeTruthy();
             }
             for (const k of Object.keys(s.zustand)) expect(HEUTE).toHaveProperty(k);
-            for (const k of Object.keys(s.anzeigen)) expect(ANZEIGEN).toContain(k);
+            for (const k of Object.keys(s.anzeigen)) expect(thema.anzeigen ?? ANZEIGEN).toContain(k);
         }
     });
 
     it.each(Object.entries(SPRACHEN))('hat zu allem einen Text: %s', (_, sprache) => {
         const texte = sprache.themen[thema.id];
+        for (const id of thema.anzeigen ?? ANZEIGEN)
+        {
+            expect(sprache.anzeigen).toHaveProperty(id);
+            expect(sprache.werte).toHaveProperty(id);
+        }
         expect(texte.antworten).toHaveLength(3);
         expect(texte.antworten[thema.richtig]).toBeTruthy();
         expect(texte.stationen).toHaveLength(thema.stationen.length);
@@ -58,7 +61,7 @@ describe('Sprachen', () => {
 
     it('nennt in jeder Sprache dieselben Zahlen', () => {
         const zahlen = (t) => (t.match(/\d+(?:[.,]\d+)?/g) ?? []).map((z) => z.replace(',', '.')).sort();
-        for (const [id, sprache] of Object.entries(SPRACHEN)) for (const thema of ['sonne', 'mond'])
+        for (const [id, sprache] of Object.entries(SPRACHEN)) for (const { id: thema } of THEMEN)
             sprache.themen[thema].stationen.forEach((s, i) => s.mehr.forEach((text, j) => {
                 expect(zahlen(text), `${id} ${thema} ${i}.${j}`).toEqual(zahlen(SPRACHEN.de.themen[thema].stationen[i].mehr[j]));
             }));
@@ -66,7 +69,7 @@ describe('Sprachen', () => {
 });
 
 describe('Ablauf', () => {
-    const [sonne, mond] = fertige;
+    const [sonne, mond] = THEMEN;
 
     it('beginnt bei der heutigen Erde und lässt die Sonne erst an der zweiten Station verschwinden', () => {
         const a = new Ablauf(sonne);
@@ -95,6 +98,13 @@ describe('Ablauf', () => {
         for (const k of Object.keys(HEUTE)) expect(a.zustand[k]).toBeCloseTo(vorher[k]);
     });
 
+    it('zeigt am Anfang und bei „Heute“, was dem Thema noch nicht fehlt', () => {
+        const a = new Ablauf(THEMEN.find((t) => t.id === 'magnetfeld'));
+        a.tick(UEBERGANG);
+        expect(a.zustand.feld).toBe(0);
+        expect(a.heute.feld).toBe(1);
+    });
+
     it('wartet am Ende einer Station auf das Vorlesen', () => {
         const a = new Ablauf(mond);
         a.tick(50, true);
@@ -104,7 +114,7 @@ describe('Ablauf', () => {
     });
 
     it('nimmt für die Uhr den kurzen Weg über Mitternacht', () => {
-        const a = new Ablauf({ stunde: 23, stationen: [{ dauer: 9, zustand: { stunde: 1 } }] });
+        const a = new Ablauf({ start: { stunde: 23 }, stationen: [{ dauer: 9, zustand: { stunde: 1 } }] });
         a.tick(UEBERGANG / 2);
         expect(Math.min(a.zustand.stunde, 24 - a.zustand.stunde)).toBeLessThan(0.01);
     });
@@ -139,5 +149,35 @@ describe('Überschlag der Abkühlung ohne Sonne', () => {
 
     it('endet mit Erdwärme allein bei etwa -240 °C', () => {
         expect((0.092 / 5.67e-8) ** 0.25 - 273).toBeCloseTo(-237.3, 0);
+    });
+});
+
+describe('Weitere Überschläge', () => {
+    const G = 9.81, RADIUS = 6371e3, WINKEL = 2 * Math.PI / (23.934 * 3600), grad = Math.PI / 180;
+
+    it('Drehgeschwindigkeit: rund 1670 km/h am Äquator, 980 an der Nordsee', () => {
+        const tempo = (breite) => WINKEL * 6378e3 * Math.cos(breite * grad) * 3.6;
+        expect(tempo(0)).toBeCloseTo(1674, -1);
+        expect(tempo(54)).toBeCloseTo(984, -1);
+    });
+
+    // Ohne Fliehkraft verschiebt sich der Meeresspiegel um (ωR)²/2g · (sin²φ − 1/3). Anziehung des Wassers selbst und Form der Becken fehlen.
+    it('Meeresspiegel ohne Drehung: einige Kilometer höher an der Nordsee, einige tiefer am Äquator', () => {
+        const hub = (breite) => (WINKEL * RADIUS) ** 2 / (2 * G) * (Math.sin(breite * grad) ** 2 - 1 / 3) / 1000;
+        expect(hub(54)).toBeGreaterThan(2);
+        expect(hub(54)).toBeLessThan(5);
+        expect(hub(0)).toBeGreaterThan(-5);
+        expect(hub(0)).toBeLessThan(-2);
+    });
+
+    it('etwa 6 cm verdampftes Wasser erzeugen den Dampfdruck bei 0 °C (611 Pa)', () => {
+        expect(611 / G / 1000 * 100).toBeCloseTo(6.2, 1);
+    });
+
+    it('rund 17 Stunden Tag an der Nordsee im Hochsommer, 12 ohne Neigung', () => {
+        // -0,83°: Sonnenrand und Lichtbrechung
+        const stunden = (dekl) => 2 / 15 / grad * Math.acos((Math.sin(-0.83 * grad) - Math.sin(54 * grad) * Math.sin(dekl * grad)) / (Math.cos(54 * grad) * Math.cos(dekl * grad)));
+        expect(stunden(23.4)).toBeCloseTo(17.2, 0);
+        expect(stunden(0)).toBeCloseTo(12.2, 0);
     });
 });

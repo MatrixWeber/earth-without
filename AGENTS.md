@@ -6,33 +6,26 @@ Bedienung und Dateiübersicht: `README.de.md`. Begriffe vor dem Benennen neuer D
 
 ## Stand
 
-Fertig: Sonne und Mond. Es fehlen sechs Themen, sie stehen in der Auswahl als „kommt noch“. Mit Alexander vereinbart:
+Alle acht vereinbarten Themen sind fertig: Sonne, Mond, Ozonschicht, Treibhausgase, Magnetfeld, Lufthülle, Erddrehung, Achsneigung. Festlegungen, die man dem Code nicht ansieht:
 
-| Thema | Rätselfrage | Größter Moment | Zum Glück |
-| --- | --- | --- | --- |
-| Ozonschicht | Sieht man, dass sie fehlt? | Himmel bleibt blau, UV schnellt hoch, Pflanzen leiden | Staaten haben schädliche Gase verboten, sie erholt sich |
-| Treibhausgase | Sind sie nur schlecht? | Eis wächst von den Polen her | Sie sind da, zu viel davon heizt aber auf |
-| Magnetfeld | Fliegt die Luft sofort weg? | Nein. Kompass irrt, Satelliten in Gefahr, Polarlichter verlieren ihren Ort | Auch die Luft schützt vor Strahlung |
-| Lufthülle | Welche Farbe hat der Himmel am Tag? | Schwarz und still, das Meer kocht und gefriert zugleich | Die Schwerkraft hält sie fest |
-| Erddrehung | Wie lang ist dann ein Tag? | Ein Jahr. Das Meer wandert zu den Polen | Sie wird nur winzig langsamer |
-| Achsneigung | Was fehlt dann? | Die Jahreszeiten | Sie ändert sich nur wenig und langsam |
-
-- **Treibhausgase:** CO₂, Methan und Co. bleiben weg, Wasserdampf darf nachkommen, Ozon bleibt. Zahlen: [Lacis u. a. 2010](https://www.giss.nasa.gov/research/briefs/2010_lacis_01/).
-- **Erddrehung:** hört sanft auf. Was ein Ruck anrichten würde, steht nur als Hinweis dabei.
+- **Treibhausgase:** CO₂, Methan und Co. bleiben weg, Wasserdampf darf nachkommen, Ozon bleibt. So gelten die Zahlen von [Lacis u. a. 2010](https://www.giss.nasa.gov/research/briefs/2010_lacis_01/).
+- **Ozonschicht:** bleibt weg, obwohl Ozon in Wirklichkeit nachwächst. Die App sagt das.
+- **Erddrehung:** hört sanft auf. Was ein Ruck anrichten würde, steht nur als Hinweis dabei. Der Leuchtturm schaut aus dem Wasser, obwohl das Meer um Kilometer stiege: Man soll den Ort erkennen.
 - **Achsneigung:** verschwindet im Sommer, dann ist der Unterschied am größten.
+- **Rätselfrage:** Falsch geraten markiert nur die eigene Wahl, die Lösung bleibt offen und man darf weiterraten. Sofort gezeigte Lösungen hielt Alexander für seine eigene Auswahl.
 
 ## Maßstäbe
 
 - **Belegt vor beeindruckend:** Jede Aussage unter „Mehr zeigen“ trägt ein Etikett und, wo vorhanden, eine Quelle, die du selbst geöffnet hast. Bekannte Zahlen ohne Beleg bleiben draußen oder stehen dort als umstritten. Eigene Überschläge sind Spannen und werden in `tests/ablauf.test.js` nachgerechnet.
 - **Sachlich statt gruselig:** Eis, Dunkelheit und welke Pflanzen zeigen. Dass Menschen dort nicht leben könnten, steht im Text. Jedes Thema endet mit „Zum Glück“.
-- **Sichtbar gemacht:** Magnetfeld, UV und Ähnliches nur mit diesem Hinweis zeigen (`#gezeigt`).
+- **Sichtbar gemacht:** Magnetfeld, UV und Ähnliches nur mit diesem Hinweis zeigen (`UNSICHTBAR` in `src/themen.js`).
 - **Fester Ablauf statt Simulation, immer nur ein Thema:** Gründe in `docs/adr/0001-recherchierter-ablauf-statt-simulation.md`.
 
 ## Neues Thema
 
 1. Stationen, Bildwerte, Etiketten und Quellen in `src/themen.js` eintragen: 5 bis 7 Stationen, zusammen 60 bis 90 Sekunden.
 2. Texte in allen vier Dateien unter `src/sprachen/` ergänzen, in derselben Reihenfolge wie die Stationen. Im Titel folgt das Wort auf „Erde ohne“, im Russischen also im Genitiv.
-3. Neue Bildwerte in `HEUTE` anlegen und in `zeige()` von `src/weltraum.js` und `src/kueste.js` darstellen.
+3. Neue Bildwerte in `HEUTE` anlegen, was man in Wirklichkeit nicht sieht auch in `UNSICHTBAR`, und in `zeige()` von `src/weltraum.js` und `src/kueste.js` darstellen.
 4. Fertig ist es, wenn `npm test` grün ist und jede Station in beiden Blicken im Browser angesehen wurde.
 
 ## Prüfen
@@ -40,7 +33,7 @@ Fertig: Sonne und Mond. Es fehlen sechs Themen, sie stehen in der Auswahl als �
 - `npm test` und `npm run build`. Die Tests finden fehlende Texte und abweichende Zahlen zwischen den Sprachen.
 - Shaderfehler erscheinen nur in der Browserkonsole.
 - Oberfläche in allen vier Sprachen bei 1600, 820 und 360 px Breite ansehen. Russisch und Spanisch laufen am ehesten über.
-- Ziel sind 60 Bilder pro Sekunde auf Intel-Grafik. Der Küstenblick kostet am meisten.
+- Ziel sind 60 Bilder pro Sekunde auf Intel-Grafik bei 1600 × 950. Bei 1920 × 1200 sind es etwa 40 bis 50. Der Küstenblick kostet am meisten.
 
 ## Veröffentlichen
 

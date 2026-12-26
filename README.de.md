@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-Was wäre, wenn die Sonne plötzlich weg wäre? Oder der Mond? Diese interaktive 3D-App nimmt der Erde etwas weg und zeigt, was dann passiert, von den ersten Minuten bis Millionen Jahre später. Du schaust gleichzeitig aus dem Weltraum und von einem Strand an der Nordsee zu. Für Kinder ab etwa 7 Jahren und neugierige Erwachsene.
+Was wäre, wenn die Sonne plötzlich weg wäre? Oder der Mond, oder die Luft? Diese interaktive 3D-App nimmt der Erde etwas weg und zeigt, was dann passiert, von den ersten Minuten bis Millionen Jahre später. Du schaust gleichzeitig aus dem Weltraum und von einem Strand an der Nordsee zu. Für Kinder ab etwa 7 Jahren und neugierige Erwachsene.
 
 **[Im Browser ausprobieren](https://alexander-weber.com/earth-without/)**, ohne Installation. Auf Englisch, Deutsch, Spanisch und Russisch.
 
@@ -12,9 +12,11 @@ Was wäre, wenn die Sonne plötzlich weg wäre? Oder der Mond? Diese interaktive
 | --- | --- |
 | ![Zugefrorenes Meer und Leuchtturm unter Sternen](docs/bilder/eis.jpg) | ![Vollmond über dem Meer](docs/bilder/mond.jpg) |
 
+![Das sichtbar gemachte Magnetfeld der Erde](docs/bilder/magnetfeld.jpg)
+
 ## So geht es
 
-1. Wähle, was fehlen soll. Sonne und Mond sind fertig, sechs weitere Themen sind geplant.
+1. Wähle, was fehlen soll: Sonne, Mond, Ozonschicht, Treibhausgase, Magnetfeld, Lufthülle, Erddrehung oder Achsneigung.
 2. Rate, was passiert, oder überspringe das.
 3. Schau dir die Stationen an. Du kannst anhalten oder springen, ein Klick auf das kleine Bild tauscht die Ansichten.
 4. Halte „Heute zeigen“ gedrückt, um zu vergleichen, oder drücke „Zurückholen“.

@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-What if the Sun were suddenly gone? Or the Moon? This interactive 3D app takes something away from Earth and shows what happens next, from the first minutes to millions of years later. You watch from space and from a beach on the North Sea at the same time. Made for children from about 7 and for curious adults.
+What if the Sun were suddenly gone? Or the Moon, or the air? This interactive 3D app takes something away from Earth and shows what happens next, from the first minutes to millions of years later. You watch from space and from a beach on the North Sea at the same time. Made for children from about 7 and for curious adults.
 
 **[Try it in your browser](https://alexander-weber.com/earth-without/)**, no installation needed. Available in English, German, Spanish and Russian.
 
@@ -12,9 +12,11 @@ What if the Sun were suddenly gone? Or the Moon? This interactive 3D app takes s
 | --- | --- |
 | ![Frozen sea and a lighthouse under the stars](docs/bilder/eis.jpg) | ![Full Moon above the sea](docs/bilder/mond.jpg) |
 
+![The magnetic field around Earth, made visible](docs/bilder/magnetfeld.jpg)
+
 ## How it works
 
-1. Pick what should be missing. The Sun and the Moon are ready, six more topics are planned.
+1. Pick what should be missing: the Sun, the Moon, ozone, greenhouse gases, magnetism, air, spin or tilt.
 2. Take a guess, or skip it.
 3. Watch the stages. Pause or jump to any of them, and click the small picture to swap views.
 4. Hold “Show today” to compare, or press “Bring it back”.
