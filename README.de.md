@@ -4,7 +4,7 @@
 
 Was wäre, wenn die Sonne plötzlich weg wäre? Oder der Mond? Diese interaktive 3D-App nimmt der Erde etwas weg und zeigt, was dann passiert, von den ersten Minuten bis Millionen Jahre später. Du schaust gleichzeitig aus dem Weltraum und von einem Strand an der Nordsee zu. Für Kinder ab etwa 7 Jahren und neugierige Erwachsene.
 
-**[Im Browser ausprobieren](https://alexander-weber.com/erde-ohne/)**, ohne Installation. Auf Englisch, Deutsch, Spanisch und Russisch.
+**[Im Browser ausprobieren](https://alexander-weber.com/earth-without/)**, ohne Installation. Auf Englisch, Deutsch, Spanisch und Russisch.
 
 ![Erde, Sonne und Mond im Weltraum, dazu ein kleines Bild der Küste](docs/bilder/start.jpg)
 

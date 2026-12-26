@@ -4,7 +4,7 @@ import es from './sprachen/es.js';
 import ru from './sprachen/ru.js';
 
 export const SPRACHEN = { en, de, es, ru };
-const SPEICHER = 'erde-ohne-sprache';
+const SPEICHER = 'earth-without-sprache';
 
 function merke(id)
 {

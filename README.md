@@ -4,7 +4,7 @@
 
 What if the Sun were suddenly gone? Or the Moon? This interactive 3D app takes something away from Earth and shows what happens next, from the first minutes to millions of years later. You watch from space and from a beach on the North Sea at the same time. Made for children from about 7 and for curious adults.
 
-**[Try it in your browser](https://alexander-weber.com/erde-ohne/)**, no installation needed. Available in English, German, Spanish and Russian.
+**[Try it in your browser](https://alexander-weber.com/earth-without/)**, no installation needed. Available in English, German, Spanish and Russian.
 
 ![Earth, Sun and Moon in space, with a small view of the coast](docs/bilder/start.jpg)
 

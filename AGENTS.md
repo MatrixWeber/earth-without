@@ -1,6 +1,6 @@
 # Erde ohne …
 
-3D-Lernapp (Three.js, Vite, ohne Framework): Du nimmst der Erde etwas weg, etwa die Sonne, und siehst im Weltraum und an der Nordseeküste, was über die Zeit passiert. Für Kinder ab etwa 7 und Erwachsene. Live: https://alexander-weber.com/erde-ohne/
+3D-Lernapp (Three.js, Vite, ohne Framework): Du nimmst der Erde etwas weg, etwa die Sonne, und siehst im Weltraum und an der Nordseeküste, was über die Zeit passiert. Für Kinder ab etwa 7 und Erwachsene. Live: https://alexander-weber.com/earth-without/
 
 Bedienung und Dateiübersicht: `README.de.md`. Begriffe vor dem Benennen neuer Dinge in `GLOSSARY.md` nachschlagen. Code, Kommentare und Commits sind deutsch.
 
