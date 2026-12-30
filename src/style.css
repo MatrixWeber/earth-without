@@ -129,7 +129,7 @@ dialog button { min-height: 48px; padding: 8px 24px; border-radius: 24px; backgr
 @media (max-width: 1000px) and (min-width: 760px) {
     #stationen button { font-size: 14px; }
 }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (min-height: 501px) {
     html, body { font-size: 17px; }
     header { max-width: calc(100vw - 2 * var(--rand)); }
     #rechts { width: auto; left: var(--rand); top: calc(var(--rand) + 112px); }
@@ -163,6 +163,42 @@ dialog button { min-height: 48px; padding: 8px 24px; border-radius: 24px; backgr
     #anzeigen li { padding: 3px 0; }
     #karte { max-height: calc(100vh - 210px); padding: 12px 18px; }
     h1 strong { font-size: 34px; }
+}
+/* Handy quer: Auswahl in zwei Spalten unter dem Titel, Tafeln an den Rand. */
+@media (max-height: 500px) {
+    :root { --rand: 12px; }
+    html, body { font-size: 16px; }
+    header { max-width: calc(100vw - 3 * var(--rand) - 170px); }
+    header :is(#hinweis-knopf, select) { margin-top: 8px; min-height: 34px; padding: 4px 12px; font-size: 14px; }
+    h1 strong, h1 .lang { display: inline; font-size: 24px; }
+    [data-lage='wahl'] #wahl { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 22px; }
+    #wahl button { min-height: 44px; font-size: clamp(14px, 2.2vw, 18px); }
+    #rechts { width: 170px; gap: 6px; }
+    #fenster { aspect-ratio: 2; }
+    #anzeigen { margin: 0; padding: 2px 10px; max-height: calc(100vh - 213px); overflow: auto; }
+    #anzeigen:has(+ #gezeigt:not(:empty)) { max-height: calc(100vh - 259px); }
+    #anzeigen li { grid-template-columns: 20px 1fr auto; column-gap: 7px; padding: 2px 0; }
+    #anzeigen svg { width: 19px; }
+    #anzeigen :is(.name, small, b) { font-size: 12px; }
+    #anzeigen i { font-size: 13px; }
+    #gezeigt { font-size: 13px; }
+    #unten { gap: 6px; }
+    #karte, .mehr #karte { width: min(400px, 48vw); max-height: calc(100vh - 200px); padding: 8px 14px 10px; border-radius: 14px; }
+    [data-lage='raetsel'] #karte { width: min(520px, calc(100vw - 210px)); max-height: calc(100vh - 100px); }
+    #karte h2 { font-size: 17px; }
+    #karte p { font-size: 15px; line-height: 1.35; }
+    #karte .zeit { margin-bottom: 2px; font-size: 14px; }
+    .antworten { gap: 6px; margin: 8px 0 6px; }
+    .antworten button, .gross { min-height: 44px; padding: 6px 14px; }
+    #leiste { gap: 6px 12px; }
+    #spiel { min-width: 100px; min-height: 40px; }
+    #stationen button { min-height: 40px; padding: 0; }
+    #stationen button::before { top: 19px; }
+    #stationen button::after { top: 14px; }
+    #stationen span { position: absolute; clip-path: inset(50%); }
+    #knoepfe { gap: 6px; }
+    #knoepfe button { min-height: 38px; padding: 4px 13px; font-size: 14px; }
+    dialog { padding: 16px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }

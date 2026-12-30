@@ -42,7 +42,7 @@ function liesStation()
 // Lässt der Szene den Platz zwischen Titel und Tafeln.
 function richteAus()
 {
-    const schmal = window.innerWidth < 760;
+    const schmal = window.innerWidth < 760 && window.innerHeight > 500;
     // Lange Titel brechen um, dann rücken die Anzeigen auf dem Handy nach unten.
     $('rechts').style.top = schmal ? `${document.querySelector('header').getBoundingClientRect().bottom + 10}px` : '';
     const unten = $('unten').getBoundingClientRect().height;
@@ -50,7 +50,7 @@ function richteAus()
     // Auf schmalen Bildschirmen rückt der Leuchtturm hinter den Anzeigen hervor.
     if (buehne.gross === 'kueste') buehne.setzeVersatz(-window.innerWidth * (schmal ? 0.2 : window.innerWidth < 1400 ? 0.12 : 0), schmal ? frei : -window.innerHeight * 0.03);
     else if (schmal) buehne.setzeVersatz(0, lage === 'wahl' ? -window.innerHeight * 0.2 : frei);
-    else buehne.setzeVersatz(window.innerWidth * (lage === 'wahl' ? 0.13 : 0.06), lage === 'wahl' ? 0 : -window.innerHeight * 0.05);
+    else buehne.setzeVersatz(window.innerWidth * (lage === 'wahl' ? (window.innerHeight <= 500 ? 0.18 : 0.13) : 0.06), lage === 'wahl' ? 0 : -window.innerHeight * 0.05);
 }
 
 function setzeLage(neu)
